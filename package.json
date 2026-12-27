@@ -1,7 +1,7 @@
 {
   "name": "@rmdes/indiekit-syndicator-linkedin",
-  "version": "1.0.5",
-  "description": "LinkedIn syndicator for Indiekit, supporting notes and articles",
+  "version": "1.1.0",
+  "description": "LinkedIn syndicator for Indiekit, supporting notes and articles, with a page to connect your account",
   "type": "module",
   "main": "index.js",
   "exports": "./index.js",
@@ -10,7 +10,8 @@
     "indiekit-plugin",
     "indieweb",
     "linkedin",
-    "syndication"
+    "syndication",
+    "oauth"
   ],
   "author": "rmdes",
   "contributors": [
@@ -25,26 +26,28 @@
     "url": "https://github.com/rmdes/indiekit-syndicator-linkedin"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.1"
   },
   "files": [
     "assets",
     "lib",
+    "locales",
+    "views",
     "index.js"
   ],
   "dependencies": {
     "@indiekit/error": "^1.0.0-beta.25",
+    "express": "^5.0.0",
     "html-to-text": "^9.0.0",
-    "jsdom": "^24.0.0",
-    "linkedin-api-client": "^0.3.0"
+    "jsdom": "^24.0.0"
   },
   "publishConfig": {
     "access": "public"
   },
-  "devDependencies": {
-    "@indiekit/error": "^1.0.0-beta.25"
-  },
   "peerDependencies": {
     "@indiekit/indiekit": ">=1.0.0-beta.25"
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }

@@ -1,0 +1,21 @@
+{
+  "linkedin": {
+    "success": "Connected to LinkedIn.",
+    "status": {
+      "configured": "Connected with the access token in your configuration.",
+      "connected": "Connected.",
+      "disconnected": "Not connected. Allow Indiekit to post to LinkedIn for you.",
+      "expired": "Your connection has expired. Connect again to post to LinkedIn."
+    },
+    "updatedAt": "Connected on",
+    "expiresAt": "Expires on",
+    "connect": "Connect to LinkedIn",
+    "reconnect": "Reconnect to LinkedIn",
+    "apps": "Your LinkedIn apps",
+    "error": {
+      "credentials": "Set LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET first.",
+      "state": "LinkedIn’s answer has the wrong state. Try again.",
+      "token": "LinkedIn did not give an access token."
+    }
+  }
+}

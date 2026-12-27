@@ -1,14 +1,20 @@
 import process from "node:process";
 import { IndiekitError } from "@indiekit/error";
+import express from "express";
+import { linkedinController } from "./lib/controllers/linkedin.js";
 import { LinkedIn } from "./lib/linkedin.js";
+import { COLLECTION, TokenStore } from "./lib/token.js";
 
 const defaults = {
   accessToken: process.env.LINKEDIN_ACCESS_TOKEN,
   characterLimit: 3000,
   checked: false,
-  postsAPIVersion: "202601",
   authorName: "",
   authorProfileUrl: "",
+  clientId: process.env.LINKEDIN_CLIENT_ID,
+  clientSecret: process.env.LINKEDIN_CLIENT_SECRET,
+  mountPath: "/linkedin",
+  scopes: ["openid", "profile", "w_member_social"],
 };
 
 export default class LinkedInSyndicator {
@@ -20,15 +26,39 @@ export default class LinkedInSyndicator {
    * @param {number} [options.characterLimit] - Character limit (default 3000)
    * @param {boolean} [options.checked] - Check syndicator in UI
    * @param {string} [options.postsAPIVersion] - LinkedIn API version (YYYYMM)
+   * @param {string} [options.clientId] - Client ID of your LinkedIn app
+   * @param {string} [options.clientSecret] - Client secret of your LinkedIn app
+   * @param {string} [options.mountPath] - Path of page to connect to LinkedIn
+   * @param {string[]} [options.scopes] - Permissions to ask for
    * @param {string} [options.authorName] - Author display name
    * @param {string} [options.authorProfileUrl] - LinkedIn profile URL
    */
   constructor(options = {}) {
     this.options = { ...defaults, ...options };
+    this.mountPath = this.options.mountPath;
   }
 
   get environment() {
-    return ["LINKEDIN_ACCESS_TOKEN"];
+    return [
+      "LINKEDIN_ACCESS_TOKEN",
+      "LINKEDIN_CLIENT_ID",
+      "LINKEDIN_CLIENT_SECRET",
+    ];
+  }
+
+  get navigationItems() {
+    return { href: this.mountPath, text: "LinkedIn" };
+  }
+
+  get routes() {
+    const router = express.Router();
+    const controller = linkedinController(this.options, this.tokens);
+
+    router.get("/", controller.view);
+    router.get("/auth", controller.authorize);
+    router.get("/callback", controller.callback);
+
+    return router;
   }
 
   get info() {
@@ -77,41 +107,43 @@ export default class LinkedInSyndicator {
     ];
   }
 
-  async syndicate(properties, publication) {
-    try {
-      // Resolve token dynamically so tokens set by the endpoint
-      // (on startup restore or re-auth) are picked up without restart
-      const accessToken =
-        this.options.accessToken || process.env.LINKEDIN_ACCESS_TOKEN;
-      if (!accessToken) {
-        throw new IndiekitError(
-          "LinkedIn access token not configured. Set LINKEDIN_ACCESS_TOKEN or connect via the LinkedIn endpoint.",
-          { plugin: this.name, status: 401 },
-        );
-      }
+  async #getAccessToken() {
+    const saved = await this.tokens.get();
+    if (saved && !saved.isExpired) return saved.accessToken;
+    if (this.options.accessToken) return this.options.accessToken;
 
+    throw new IndiekitError(
+      `${saved ? "The connection to LinkedIn has expired" : "Not connected to LinkedIn"}. Connect at ${this.mountPath}`,
+      { status: 401 },
+    );
+  }
+
+  async syndicate(properties) {
+    try {
       const linkedin = new LinkedIn({
-        accessToken,
+        accessToken: await this.#getAccessToken(),
         characterLimit: this.options.characterLimit,
         postsAPIVersion: this.options.postsAPIVersion,
       });
 
       return await linkedin.post(properties);
     } catch (error) {
-      const status =
-        error.response?.status || error.status || error.statusCode || 500;
-      const message = error.response?.statusText
-        ? `Could not create LinkedIn post: ${error.response.statusText}`
-        : error.message;
-      throw new IndiekitError(message, {
-        cause: error,
-        plugin: this.name,
-        status,
-      });
+      const isRefused =
+        error.status === 401 && !(error instanceof IndiekitError);
+      throw new IndiekitError(
+        isRefused
+          ? `${error.message}. Reconnect at ${this.mountPath}`
+          : error.message,
+        { cause: error, plugin: this.name, status: error.status || 500 },
+      );
     }
   }
 
   init(Indiekit) {
+    this.tokens = new TokenStore(() => Indiekit.collections.get(COLLECTION));
+
+    Indiekit.addCollection(COLLECTION);
+    Indiekit.addEndpoint(this);
     Indiekit.addSyndicator(this);
   }
 }

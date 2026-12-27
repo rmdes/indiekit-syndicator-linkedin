@@ -1,0 +1,17 @@
+{% extends "document.njk" %}
+
+{% block content %}
+<p><strong>{{ __("linkedin.status." + status) }}</strong></p>
+{% if updatedAt and status != "configured" %}
+<ul>
+  <li>{{ __("linkedin.updatedAt") }} {{ updatedAt | date("PPp") }}</li>
+  {% if expiresAt %}
+  <li>{{ __("linkedin.expiresAt") }} {{ expiresAt | date("PPp") }}</li>
+  {% endif %}
+</ul>
+{% endif %}
+
+<p><a href="{{ authHref }}" class="button">{{ __("linkedin.connect") if status == "disconnected" else __("linkedin.reconnect") }}</a></p>
+
+<p><a href="https://www.linkedin.com/developers/apps">{{ __("linkedin.apps") }}</a></p>
+{% endblock %}
