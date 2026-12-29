@@ -49,8 +49,8 @@ Hashtags in your text become hashtags on LinkedIn.
 
 | Option             | Type       | Description                                                                                                              |
 | :----------------- | :--------- | :----------------------------------------------------------------------------------------------------------------------- |
-| `authorName`       | `string`   | Your name on LinkedIn. _Required_.                                                                                       |
-| `authorProfileUrl` | `string`   | Address of your LinkedIn profile.                                                                                        |
+| `authorName`       | `string`   | Your name on LinkedIn. _Required_, defaults to `LINKEDIN_AUTHOR_NAME`.                                                   |
+| `authorProfileUrl` | `string`   | Address of your LinkedIn profile. Defaults to `LINKEDIN_AUTHOR_PROFILE_URL`.                                             |
 | `clientId`         | `string`   | Client ID of your LinkedIn app. Defaults to `LINKEDIN_CLIENT_ID`.                                                        |
 | `clientSecret`     | `string`   | Client secret of your LinkedIn app. Defaults to `LINKEDIN_CLIENT_SECRET`.                                                |
 | `accessToken`      | `string`   | Access token to use when you haven't connected on the ‘LinkedIn’ page. _Optional_, defaults to `LINKEDIN_ACCESS_TOKEN`.  |

@@ -1,6 +1,6 @@
 {
   "name": "@rmdes/indiekit-syndicator-linkedin",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "LinkedIn syndicator for Indiekit, supporting notes and articles, with a page to connect your account",
   "type": "module",
   "main": "index.js",

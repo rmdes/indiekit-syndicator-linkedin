@@ -9,8 +9,8 @@ const defaults = {
   accessToken: process.env.LINKEDIN_ACCESS_TOKEN,
   characterLimit: 3000,
   checked: false,
-  authorName: "",
-  authorProfileUrl: "",
+  authorName: process.env.LINKEDIN_AUTHOR_NAME || "",
+  authorProfileUrl: process.env.LINKEDIN_AUTHOR_PROFILE_URL || "",
   clientId: process.env.LINKEDIN_CLIENT_ID,
   clientSecret: process.env.LINKEDIN_CLIENT_SECRET,
   mountPath: "/linkedin",
@@ -41,6 +41,8 @@ export default class LinkedInSyndicator {
   get environment() {
     return [
       "LINKEDIN_ACCESS_TOKEN",
+      "LINKEDIN_AUTHOR_NAME",
+      "LINKEDIN_AUTHOR_PROFILE_URL",
       "LINKEDIN_CLIENT_ID",
       "LINKEDIN_CLIENT_SECRET",
     ];
