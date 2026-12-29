@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 import LinkedInSyndicator from "../index.js";
 import { getApiVersion } from "../lib/linkedin.js";
-import { escapeText } from "../lib/utils.js";
+import { escapeText, findPreviewImage } from "../lib/utils.js";
 
 const NOW = Date.parse("2026-12-27T00:00:00Z");
 const TOKEN = { _id: "current", access_token: "saved", expires_at: "2027-02-01T00:00:00.000Z", updated_at: "2026-12-03T00:00:00.000Z" };
@@ -205,4 +205,17 @@ test("takes the author from the environment, unless options say otherwise", () =
   const { name, uid, error } = info({});
   assert.deepEqual([name, uid, error], ["Ada", "https://www.linkedin.com/in/ada", undefined]);
   assert.equal(info({ authorName: "Grace" }).name, "Grace");
+});
+
+test("finds the preview image of a page, wherever it is", () => {
+  const og = '<meta property="og:image" content="https://example.com/a.png?w=1&amp;h=2">';
+  const twitter = "<meta name='twitter:image' content='https://example.com/b.png'>";
+  for (const [html, image] of [
+    [`<!doctype html><html lang="en"><head><title>A</title>${twitter}${og}</head><body><p>Text</p></body></html>`, "https://example.com/a.png?w=1&h=2"],
+    [`<html><head>${twitter}</head><body></body></html>`, "https://example.com/b.png"],
+    [`<!doctype html><title>No head or body tags</title>${og}<p>Text`, "https://example.com/a.png?w=1&h=2"],
+    [`<html><head><!-- ${og} --><meta property="og:image" content=""></head></html>`, undefined],
+    ["<p>Nothing</p>", undefined],
+    ["", undefined],
+  ]) assert.equal(findPreviewImage(html), image, html);
 });
