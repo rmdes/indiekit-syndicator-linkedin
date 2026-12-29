@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { afterEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -190,4 +191,18 @@ test("refuses a login it did not start, and reports errors", async () => {
   assert.equal(docs.length, 0);
   const { location } = await visit((await start({ clientSecret: undefined })).plugin, "/auth");
   assert.match(location, /^\/linkedin\?error=/);
+});
+
+test("takes the author from the environment, unless options say otherwise", () => {
+  const info = (options) =>
+    JSON.parse(
+      execFileSync(
+        process.execPath,
+        ["--input-type=module", "-e", `import P from "./index.js"; console.log(JSON.stringify(new P(${JSON.stringify(options)}).info))`],
+        { env: { ...process.env, LINKEDIN_AUTHOR_NAME: "Ada", LINKEDIN_AUTHOR_PROFILE_URL: "https://www.linkedin.com/in/ada" } },
+      ),
+    );
+  const { name, uid, error } = info({});
+  assert.deepEqual([name, uid, error], ["Ada", "https://www.linkedin.com/in/ada", undefined]);
+  assert.equal(info({ authorName: "Grace" }).name, "Grace");
 });
